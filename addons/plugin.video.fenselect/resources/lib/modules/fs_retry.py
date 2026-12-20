@@ -74,7 +74,7 @@ class Attempt:
             self.deadline = now + RETRY_SECONDS
         file = identity(item)
         route = (file, item.get('cache_provider'), item.get('scrape_provider'), item.get('pack_tier'))
-        if (file in self.skipped or route in self.tried or self.count >= MAX_ROUTES
+        if (file in self.skipped or route in self.tried or self.count >= MAX_ROUTES - bool(self.rejected)
                 or now >= self.deadline):
             return False
         self.count += 1
