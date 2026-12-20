@@ -6,6 +6,9 @@
 +++ b/resources/lib/scrapers/tb_cloud.py
 @@ -45,0 +46 @@
 +						source_item.update(fs_size='exact', fs_bytes=int(item['size']), fs_hash=item.get('fs_hash'))
+@@ -47 +48 @@
+-							source_item['pack_info'] = {'source_type': 'cloud', 'provider': self.scrape_provider, 'magnet': '', 'hash': '',
++							source_item['pack_info'] = {'source_type': 'cloud', 'provider': self.scrape_provider, 'magnet': '', 'hash': item.get('fs_hash') or '',
 @@ -79,0 +81 @@
 +					file['fs_hash'] = item.get('hash')
 @@ -101,0 +104 @@
@@ -29,6 +32,6 @@
 +								size = 0
 @@ -298 +300,3 @@
 -					except: pass
-+					except (TypeError, ValueError, AttributeError): size = 0
++					except (TypeError, ValueError, AttributeError): size, size_label = 0, 'Unknown'
 +					i['fs_size'] = 'estimate' if size > 0 else ('aggregate' if i_get('fs_pack_gib') else 'unknown')
 +					i['fs_bytes'] = size * 1073741824

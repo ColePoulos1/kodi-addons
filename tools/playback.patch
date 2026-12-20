@@ -1,0 +1,147 @@
+--- a/resources/lib/modules/player.py
++++ b/resources/lib/modules/player.py
+@@ -23,0 +24,2 @@
++		self.fs_attempt = None
++		self.fs_error = self.fs_stopped = self.fs_internal = False
+@@ -42,0 +45,10 @@
++				if self.fs_attempt:
++					from modules import fs_language, fs_retry
++					if not fs_language.apply(self, obj.fs_choice):
++						if self.fs_stopped: return
++						self.fs_internal = True
++						self.fs_attempt.skipped.add(fs_retry.identity(self.playing_item))
++						self.fs_attempt.rejected.append(self.playing_item)
++						self.stop()
++						return
++					obj.playback_successful = True
+@@ -58,0 +71 @@
++				started = monotonic()
+@@ -59,0 +73,3 @@
++				if self.fs_attempt and self.fs_error and not self.fs_stopped:
++					obj.playback_successful = False
++					self.fs_attempt.deadline += monotonic() - started
+@@ -63,0 +80 @@
++				self.fs_internal = True
+@@ -72 +89,2 @@
+-			if not self.sources_object.progress_dialog: self.playback_successful = True
++			if self.fs_stopped or self.fs_error: self.playback_successful = False
++			elif not self.sources_object.progress_dialog: self.playback_successful = True
+@@ -251,0 +270,12 @@
++	def fs_active(self):
++		return (self.fs_attempt and not self.fs_internal and getattr(getattr(self, 'sources_object', None), 'fs_player', None) is self
++				and self.fs_attempt.current())
++
++	def onPlayBackStopped(self):
++		if not self.fs_error and self.fs_active():
++			self.fs_stopped = self.cancel_all_playback = self.sources_object.cancel_all_playback = True
++			self.fs_attempt.stopped(self.playing_item)
++
++	def onPlayBackError(self):
++		if not self.fs_stopped and self.fs_active(): self.fs_error = True
++
+@@ -252,0 +283 @@
++		if self.fs_attempt and (self.fs_internal or not self.fs_active()): return
+--- a/resources/lib/modules/sources.py
++++ b/resources/lib/modules/sources.py
+@@ -268,2 +268 @@
+-		results = self.sort_preferred_autoplay(results)
+-		results = self.sort_first(results)
++		if not (self.background or self.autoplay): results = self.sort_first(results)
+@@ -284 +283 @@
+-		if self.folders_ignore_filters:
++		if self.folders_ignore_filters and not (self.autoplay or self.background):
+@@ -293 +292 @@
+-				duration = self.meta['duration'] or (5400 if self.media_type == 'movie' else 2400)
++				duration = self.meta.get('ep_duration') or self.meta['duration'] or (5400 if self.media_type == 'movie' else 2400)
+@@ -297 +296 @@
+-			results = [i for i in results if i['scrape_provider'] == 'folders' or min_size <= i['size'] <= max_size]
++			results = [i for i in results if i['scrape_provider'] == 'folders' or min_size <= (i.get('fs_bytes') or i['size'] * 1073741824) / 1000000000 <= max_size]
+@@ -431 +430,16 @@
+-		if self.background or self.autoplay: return self.play_file(results)
++		if self.background or self.autoplay:
++			from modules.fs_rank import rank
++			from modules.display_capability import detect
++			for item in results:
++				item['quality_rank'] = self._get_quality_rank(item['quality'])
++			results = self.filter_audio(self.filter_results(results))
++			for key in filter_keys: results = self.special_filter(results, key)
++			caps = detect()
++			meta = dict(self.meta, fs_hdr=bool(caps and caps[2]))
++			results = rank(results, meta, settings.fs_profile(), preferred_autoplay())
++			pinned = {key for key in cloud_scrapers if sort_to_top(key)}
++			def tier(item):
++				provider = item['scrape_provider']
++				if provider == 'folders' and sort_to_top('folders'): return 0
++				return 1 if provider in pinned else 2
++			return self.play_file(sorted(results, key=tier))
+@@ -705 +719,9 @@
+-			if not source: source = results[0]
++			automatic = not source
++			if automatic:
++				from modules import fs_language, fs_retry
++				if not hasattr(self, 'fs_attempt'):
++					self.fs_attempt = fs_retry.Attempt(kodi_utils.addon_profile(), self.media_type, self.tmdb_id, self.season, self.episode)
++				attempt = self.fs_attempt
++				results = attempt.order(results)
++				if not results: return self.playback_failed_action()
++				source = results[0]
+@@ -737,2 +759,13 @@
+-			self.playback_percent = self.get_playback_percent(no_seek)
+-			if self.playback_percent == None: return self._kill_progress_dialog()
++			if automatic and attempt.resume is not None: self.playback_percent = attempt.resume
++			else: self.playback_percent = self.get_playback_percent(no_seek)
++			if self.playback_percent is None:
++				self.cancel_all_playback = True
++				return self._kill_progress_dialog()
++			if automatic:
++				attempt.resume = self.playback_percent
++				if not hasattr(self, 'fs_choice'):
++					self.fs_choice = fs_language.choose(self.meta)
++				if self.fs_choice is False:
++					self.cancel_all_playback = True
++					return self._kill_progress_dialog()
++				items = fs_language.order(items, self.fs_choice)
+@@ -744,0 +778,5 @@
++				if automatic:
++					if not attempt.take(item): continue
++					if not attempt.current():
++						self.cancel_all_playback = True
++						break
+@@ -758,0 +797,3 @@
++					if automatic:
++						player.fs_attempt = attempt
++						self.fs_player = player
+@@ -760 +801,3 @@
+-						if self.progress_dialog.iscanceled() or monitor.abortRequested(): break
++						if self.progress_dialog.iscanceled() or monitor.abortRequested():
++							self.cancel_all_playback = True
++							break
+@@ -761,0 +805,3 @@
++						if self.progress_dialog.iscanceled() or monitor.abortRequested() or (automatic and not attempt.current()):
++							self.cancel_all_playback = True
++							break
+@@ -771,4 +817,3 @@
+-						if count == len(items):
+-							self.cancel_all_playback = True
+-							player.stop()
+-							break
++						if automatic and player.fs_error:
++							if player.current_point > 0: self.playback_percent = attempt.resume = player.current_point
++							if not self.progress_dialog and count < len(items): self._make_resolve_dialog()
+@@ -804 +849,15 @@
+-			self.get_sources()
++			return self.get_sources()
++		attempt = getattr(self, 'fs_attempt', None)
++		if attempt and attempt.current():
++			if attempt.rejected and not getattr(self, 'fs_offered', False):
++				from modules import fs_language, fs_retry
++				self.fs_offered = True
++				self.fs_choice = fs_language.alternative(self.fs_choice)
++				if self.fs_choice:
++					items, attempt.rejected = attempt.rejected, []
++					attempt.skipped.difference_update(map(fs_retry.identity, items))
++					attempt.tried.clear()
++					self.resolve_dialog_made = False
++					return self.play_file(items)
++			attempt.exhausted()
++			notification('No more playable sources. Try again or select a source manually.', 4000)

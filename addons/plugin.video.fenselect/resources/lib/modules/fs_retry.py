@@ -64,6 +64,11 @@ class Attempt:
             db.execute('UPDATE attempts SET file=?, stopped=?, skipped=? WHERE title=? AND token=?',
                        (identity(item), time.time(), json.dumps(sorted(self.skipped)), self.title, self.token))
 
+    def exhausted(self):
+        # The next explicit Play may start over, even inside the reclick window.
+        with closing(sqlite3.connect(self.db)) as db, db:
+            db.execute('DELETE FROM attempts WHERE title=? AND token=?', (self.title, self.token))
+
     def order(self, sources):
         eligible = [item for item in sources if identity(item) not in self.skipped]
         return sorted(eligible, key=lambda item: identity(item) != self.last)
