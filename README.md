@@ -4,7 +4,7 @@
 
 ## Install from ZIP
 
-1. Download [plugin.video.fenselect-0.1.0.zip](https://github.com/ColePoulos1/kodi-addons/releases/download/v0.1.0/plugin.video.fenselect-0.1.0.zip).
+1. Download [plugin.video.fenselect-0.1.0.zip](https://raw.githubusercontent.com/ColePoulos1/kodi-addons/v0.1.0/packages/plugin.video.fenselect-0.1.0.zip).
 2. In Kodi, open **Settings → System → Add-ons** and enable **Unknown sources** if needed.
 3. Open **Add-ons → Install from zip file** and select the downloaded ZIP.
 4. Open FenSelect and configure your TMDB key, provider account, and external scraper. FenSelect uses its own settings and profile.

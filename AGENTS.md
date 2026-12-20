@@ -16,4 +16,4 @@ Read the [roadmap](docs/fenselect-plan.md) and [upstream integration map](docs/u
 4. Keep private watch history, raw candidate exports, magnet links, provider URLs, signed links, tokens, and Kodi userdata out of commits and test fixtures. Synthetic candidates are sufficient for ranking regressions.
 5. Exercise the smallest reproducible comparison or playback sequence that demonstrates the change. Verify hardware-dependent claims on the named Pi and Kodi version. Record what ran and distinguish proposed budgets from measurements.
 
-For documentation changes, inspect the staged paths, run `git diff --cached --check`, and follow the local Markdown links. Attach release ZIPs to GitHub releases and keep generated builds out of Git history.
+For documentation changes, inspect the staged paths, run `git diff --cached --check`, and follow the local Markdown links. Publish versioned release ZIPs in `packages/`.

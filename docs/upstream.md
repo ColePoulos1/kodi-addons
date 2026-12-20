@@ -20,6 +20,6 @@ The inspected checkout has no identified project license file or license declara
 
 ## Build and release
 
-The build reads the pinned Git tree, applies the integration edits, and overlays the FenSelect modules. GitHub Releases hosts the generated ZIP. The Git tree tracks the build inputs, and the ZIP includes only files assembled by the build script. [FenSelect 0.1.0 release](https://github.com/ColePoulos1/kodi-addons/releases/tag/v0.1.0)
+The build reads the pinned Git tree, applies the integration edits, and overlays the FenSelect modules. The published ZIP lives in `packages/` and contains the files assembled by the build script. GitHub release notes link to the ZIP at the release tag. [FenSelect 0.1.0 release](https://github.com/ColePoulos1/kodi-addons/releases/tag/v0.1.0)
 
 The behavior reference is [pi-media-appliance at 380a5cc](https://github.com/ColePoulos1/pi-media-appliance/blob/380a5cc/docs/appliance/stream-selection.md). The Python implementation uses Kodi add-on interfaces and Fen Light+ providers. It does not require appliance firmware.
