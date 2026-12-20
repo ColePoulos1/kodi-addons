@@ -1,0 +1,90 @@
+--- a/resources/lib/modules/settings.py
++++ b/resources/lib/modules/settings.py
+@@ -140,0 +141,6 @@
++def fs_profile():
++	return int(get_setting('fenlight.fs_profile', '0'))
++
++def fs_language(category):
++	return int(get_setting('fenlight.fs_' + category, '0'))
++
+@@ -142 +148 @@
+-	return get_setting('fenlight.auto_play_%s' % media_type, 'false') == 'true'
++	return get_setting('fenlight.auto_play_%s' % media_type, 'true') == 'true'
+--- a/resources/lib/modules/metadata.py
++++ b/resources/lib/modules/metadata.py
+@@ -133 +133 @@
+-				'clearlogo': clearlogo, 'landscape': landscape, 'spoken_language': spoken_language, 'keywords': keywords}
++				'clearlogo': clearlogo, 'landscape': landscape, 'spoken_language': spoken_language, 'original_language': data_get('original_language'), 'keywords': keywords}
+@@ -261 +261 @@
+-				'landscape': landscape, 'spoken_language': spoken_language, 'keywords': keywords}
++				'landscape': landscape, 'spoken_language': spoken_language, 'original_language': data_get('original_language'), 'keywords': keywords}
+--- a/resources/lib/modules/router.py
++++ b/resources/lib/modules/router.py
+@@ -19,0 +20,3 @@
++	if mode == 'fs_language':
++		from modules import fs_language
++		return fs_language.override(params)
+--- a/resources/lib/indexers/tvshows.py
++++ b/resources/lib/indexers/tvshows.py
+@@ -177,0 +178 @@
++			cm_append(('[B]Audio and subtitles[/B]', run_plugin % build_url({'mode': 'fs_language', 'kind': 'tv', 'tmdb_id': tmdb_id})))
+--- a/resources/lib/indexers/episodes.py
++++ b/resources/lib/indexers/episodes.py
+@@ -66,0 +67 @@
++				cm_append(('[B]Audio and subtitles[/B]', run_plugin % build_url({'mode': 'fs_language', 'kind': 'tv', 'tmdb_id': tmdb_id})))
+@@ -238,0 +240 @@
++			cm_append(('[B]Audio and subtitles[/B]', run_plugin % build_url({'mode': 'fs_language', 'kind': 'tv', 'tmdb_id': tmdb_id})))
+--- a/resources/lib/indexers/movies.py
++++ b/resources/lib/indexers/movies.py
+@@ -166,0 +167 @@
++			cm_append(('[B]Audio and subtitles[/B]', run_plugin % build_url({'mode': 'fs_language', 'kind': 'movie', 'tmdb_id': tmdb_id})))
+--- a/resources/lib/caches/settings_cache.py
++++ b/resources/lib/caches/settings_cache.py
+@@ -503 +503 @@
+-{'setting_id': 'filter.3d', 'setting_type': 'action', 'setting_default': '0', 'settings_options': {'0': 'Include', '1': 'Exclude'}},
++{'setting_id': 'filter.3d', 'setting_type': 'action', 'setting_default': '1', 'settings_options': {'0': 'Include', '1': 'Exclude'}},
+@@ -532 +532,5 @@
+-{'setting_id': 'auto_play_movie', 'setting_type': 'boolean', 'setting_default': 'false'},
++{'setting_id': 'fs_profile', 'setting_type': 'action', 'setting_default': '0', 'settings_options': {'0': 'Balanced', '1': 'High Quality', '2': 'Data Saver'}},
++{'setting_id': 'fs_movie', 'setting_type': 'action', 'setting_default': '0', 'settings_options': {'0': 'Ask on first play', '1': 'Prefer Sub', '2': 'Prefer Dub'}},
++{'setting_id': 'fs_tv', 'setting_type': 'action', 'setting_default': '0', 'settings_options': {'0': 'Ask on first play', '1': 'Prefer Sub', '2': 'Prefer Dub'}},
++{'setting_id': 'fs_anime', 'setting_type': 'action', 'setting_default': '0', 'settings_options': {'0': 'Ask on first play', '1': 'Prefer Sub', '2': 'Prefer Dub'}},
++{'setting_id': 'auto_play_movie', 'setting_type': 'boolean', 'setting_default': 'true'},
+@@ -537 +541 @@
+-{'setting_id': 'auto_play_episode', 'setting_type': 'boolean', 'setting_default': 'false'},
++{'setting_id': 'auto_play_episode', 'setting_type': 'boolean', 'setting_default': 'true'},
+--- a/resources/skins/Default/1080i/settings_manager.xml
++++ b/resources/skins/Default/1080i/settings_manager.xml
+@@ -2501,0 +2502,32 @@
++                      <item>
++                          <visible>Container(2000).HasFocus(70)</visible>
++                          <property name="setting_label">Playback profile</property>
++                          <property name="setting_type">action</property>
++                          <property name="setting_value">$INFO[Window(10000).Property(fenlight.fs_profile_name)]</property>
++                          <property name="setting_description">Choose how autoplay balances file size and quality</property>
++                          <onclick>RunPlugin(plugin://plugin.video.fenlight/?mode=settings_manager.set_from_list&amp;setting_id=fs_profile)</onclick>
++                      </item>
++                      <item>
++                          <visible>Container(2000).HasFocus(70)</visible>
++                          <property name="setting_label">Movie language</property>
++                          <property name="setting_type">action</property>
++                          <property name="setting_value">$INFO[Window(10000).Property(fenlight.fs_movie_name)]</property>
++                          <property name="setting_description">Choose original audio with subtitles or preferred audio for foreign titles</property>
++                          <onclick>RunPlugin(plugin://plugin.video.fenlight/?mode=settings_manager.set_from_list&amp;setting_id=fs_movie)</onclick>
++                      </item>
++                      <item>
++                          <visible>Container(2000).HasFocus(70)</visible>
++                          <property name="setting_label">TV language</property>
++                          <property name="setting_type">action</property>
++                          <property name="setting_value">$INFO[Window(10000).Property(fenlight.fs_tv_name)]</property>
++                          <property name="setting_description">Choose original audio with subtitles or preferred audio for foreign titles</property>
++                          <onclick>RunPlugin(plugin://plugin.video.fenlight/?mode=settings_manager.set_from_list&amp;setting_id=fs_tv)</onclick>
++                      </item>
++                      <item>
++                          <visible>Container(2000).HasFocus(70)</visible>
++                          <property name="setting_label">Anime language</property>
++                          <property name="setting_type">action</property>
++                          <property name="setting_value">$INFO[Window(10000).Property(fenlight.fs_anime_name)]</property>
++                          <property name="setting_description">Choose original audio with subtitles or preferred audio for foreign titles</property>
++                          <onclick>RunPlugin(plugin://plugin.video.fenlight/?mode=settings_manager.set_from_list&amp;setting_id=fs_anime)</onclick>
++                      </item>
