@@ -2,7 +2,7 @@
 
 Inspected November 19, 2026. The submodule pins Fen Light+ 2.5.4 at `89415039efee51fb0718278fac8a9aba3e5f0897`. The version was committed November 3 and an IPv4 fallback fix was merged November 4. The November 18 commit refreshed show data. [Source tree](https://github.com/thejason40/FenLightPlus/tree/89415039efee51fb0718278fac8a9aba3e5f0897) · [Release](https://github.com/thejason40/FenLightPlus/commit/ccebd44d522b39559aa2110f807035c15d7284c8) · [Networking fix](https://github.com/thejason40/FenLightPlus/commit/5f9f9913e02739605baa472c0e4a12b144287090)
 
-Paths below start at `plugin.video.fenlight/resources/lib/` within that checkout unless indicated. These are integration points observed in the source. Live behavior on the target device still needs verification.
+Paths below start at `plugin.video.fenlight/resources/lib/` within that checkout unless indicated. These are integration points observed in the source.
 
 | Existing behavior | Where to look | Design consequence |
 | --- | --- | --- |
@@ -16,10 +16,10 @@ Paths below start at `plugin.video.fenlight/resources/lib/` within that checkout
 
 ## Provenance and publication
 
-The inspected checkout has no identified project license file or license declaration in its add-on manifest. The GitHub repository keeps a reference to the original source. Before distributing inherited Python, artwork, or packages, record the applicable license or permission, its scope, and the notices that need to travel with the release. Check the upstream lineage where necessary. The separate Kodi repository can host original work independently. [Upstream manifest](https://github.com/thejason40/FenLightPlus/blob/89415039efee51fb0718278fac8a9aba3e5f0897/plugin.video.fenlight/addon.xml) · [GitHub licensing guidance](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)
+The inspected checkout has no identified project license file or license declaration in its add-on manifest. The generated package retains credits for Fen Light+ and Fen Light. [Pinned upstream manifest](https://github.com/thejason40/FenLightPlus/blob/89415039efee51fb0718278fac8a9aba3e5f0897/plugin.video.fenlight/addon.xml)
 
-## Private build boundary
+## Build and release
 
-The pinned checkout still lacks a project license declaration. No additional permission was established. The build reads the pinned Git tree locally, keeps upstream credits, applies the integration edits and overlays the new modules. Generated files and bundled artwork stay outside version control. Do not publish the resulting archive or a feed without clearing inherited rights. No API credentials are bundled from local working files.
+The build reads the pinned Git tree, applies the integration edits, and overlays the FenSelect modules. GitHub Releases hosts the generated ZIP. The Git tree tracks the build inputs, and the ZIP includes only files assembled by the build script. [FenSelect 0.1.0 release](https://github.com/ColePoulos1/kodi-addons/releases/tag/v0.1.0)
 
 The behavior reference is [pi-media-appliance at 380a5cc](https://github.com/ColePoulos1/pi-media-appliance/blob/380a5cc/docs/appliance/stream-selection.md). The Python implementation uses Kodi add-on interfaces and Fen Light+ providers. It does not require appliance firmware.
