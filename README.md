@@ -1,8 +1,20 @@
 # Kodi Add-ons
 
-This repository will distribute Kodi add-ons through one installable repository. The first planned add-on, **FenSelect**, aims to make Play choose a stream you want to keep watching. It will rank the available files on the Kodi device, honor your language choice, and remember which file to try if you click Play again.
+**FenSelect 0.1.0 is a private test build for Kodi.** Play a movie or episode to rank eligible sources locally. Stop and play the same title within two minutes to skip that file. Playback Options opens the manual choices. Audio and subtitles changes or forgets a saved language choice.
 
-**Status · Planning.** There is no Kodi installer or release yet. Start with the [FenSelect roadmap](docs/fenselect-plan.md) for the approved playback behavior, implementation sequence, and acceptance checks.
+## Build and check
+
+Use Git and Python 3.9+ from the repository root.
+
+```sh
+git submodule update --init --depth 1 upstream/FenLightPlus
+python3 tools/build.py
+python3 -m unittest discover -s tests -v
+```
+
+The build generates `dist/plugin.video.fenselect-0.1.0.zip` from the pinned Git tree, integration patches in `tools/`, and modules under `addons/plugin.video.fenselect/`. Build before testing to exercise the integrated resolver. The generated add-on uses its own settings and profile. Configure your own TMDB key, provider account and external scraper in FenSelect. The upstream updater is disabled.
+
+Live Kodi playback, provider responses, and Raspberry Pi performance still need verification. The ZIP stays local while upstream distribution rights remain unresolved. See the [roadmap](docs/fenselect-plan.md) for test coverage and open work.
 
 | If you want to… | Start here |
 | --- | --- |
@@ -10,10 +22,4 @@ This repository will distribute Kodi add-ons through one installable repository.
 | Find the existing filters, settings, and retry loop | [Fen Light+ integration map](docs/upstream.md) |
 | Pick up the next development task | [Milestones](docs/fenselect-plan.md#implementation-order) and [contributor instructions](AGENTS.md) |
 
-Fen Light+ is the planned base. This project credits Tikipeter for Fen and Fen Light and thejason40 for Fen Light+. Git records the inspected revision as an optional submodule. To inspect it locally, run this from the repository root.
-
-```sh
-git submodule update --init --depth 1 upstream/FenLightPlus
-```
-
-Future add-ons can share a Kodi repository installer and update index while keeping independent IDs, versions, and release schedules. Installation instructions will accompany the first tested release. [Kodi repository format](https://kodi.wiki/view/Add-on_repositories)
+Based on Fen Light+ by thejason40 and Fen and Fen Light by Tikipeter. See [provenance and build boundaries](docs/upstream.md#private-build-boundary).
