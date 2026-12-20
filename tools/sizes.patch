@@ -1,0 +1,34 @@
+--- a/resources/lib/modules/pack_continuity.py
++++ b/resources/lib/modules/pack_continuity.py
+@@ -58,0 +59 @@
++		base.update(fs_bytes=chosen.get('size'), fs_size='exact', fs_hash=entry.get('hash'))
+--- a/resources/lib/scrapers/tb_cloud.py
++++ b/resources/lib/scrapers/tb_cloud.py
+@@ -45,0 +46 @@
++						source_item.update(fs_size='exact', fs_bytes=int(item['size']), fs_hash=item.get('fs_hash'))
+@@ -79,0 +81 @@
++					file['fs_hash'] = item.get('hash')
+@@ -101,0 +104 @@
++					file['fs_hash'] = item.get('hash')
+--- a/resources/lib/scrapers/external.py
++++ b/resources/lib/scrapers/external.py
+@@ -65 +65 @@
+-				except: self.season_divider = 1
++				except: self.season_divider = 0
+@@ -292 +292 @@
+-						size = i_get('size')
++						size = float(i_get('size') or 0)
+@@ -294,3 +294,5 @@
+-							if i_get('package') == 'season': divider = self.season_divider
+-							else: divider = self.show_divider
+-							size = float(size) / divider
++							divider = self.season_divider if i_get('package') == 'season' else self.show_divider
++							if divider > 0: size /= divider
++							else:
++								i['fs_pack_gib'] = size
++								size = 0
+@@ -298 +300,3 @@
+-					except: pass
++					except (TypeError, ValueError, AttributeError): size = 0
++					i['fs_size'] = 'estimate' if size > 0 else ('aggregate' if i_get('fs_pack_gib') else 'unknown')
++					i['fs_bytes'] = size * 1073741824
